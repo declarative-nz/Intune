@@ -1,19 +1,25 @@
 # Deploy Quick Assist removal with Microsoft Graph
 
-The deployment uses the original detection and remediation scripts. It creates or updates a custom Intune Remediations package, configures it to run as SYSTEM in 64-bit PowerShell, and assigns it to the Windows device groups in the customer configuration. The sample checks every hour.
+The deployment creates or updates the **Remove Quick Assist** Intune Remediations package. It uses the included detection and remediation scripts and runs them hourly as SYSTEM in 64-bit PowerShell.
 
-## Configure a customer
+## Deploy interactively
 
-1. Install PowerShell 7 and the Graph authentication module.
+Install PowerShell 7 and the Graph authentication module. Keep both endpoint scripts beside the deployment script.
 
-   ```powershell
-   Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
-   ```
+```powershell
+Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
+./Deploy-QuickAssist.ps1
+```
 
-2. Copy `customer.example.json` to a file for the customer, such as `customer-a.json`. Set `tenantId` to the customer's Entra tenant ID. Set `deviceGroupIds` to the object IDs of the existing Entra groups that contain the target Windows devices. For the first run, use a pilot group.
-3. Set the package's display name and publisher. Keep the display name stable after deployment because the script uses it to identify the package in each tenant. Keep both endpoint scripts beside the deployment script.
+Enter the customer tenant ID and the name for the Entra security group, then sign in to the customer tenant. The script creates an assigned-membership security group, adds the hourly Intune assignment, and prints the group and package IDs. The group starts empty. Add the intended Windows devices to it to begin rollout.
 
-## Preview and apply
+Run with `-WhatIf` to sign in and preview the deployment without writing to Entra or Intune. The signed-in user needs permission to create Entra security groups and manage Intune Remediations. The Graph PowerShell app needs admin consent in the customer tenant for delegated `Group.ReadWrite.All` and `DeviceManagementScripts.ReadWrite.All`. [Microsoft Graph group creation](https://learn.microsoft.com/en-us/graph/api/group-post-groups?view=graph-rest-1.0)
+
+Repeat a deployment with the same group name to reuse the group created by the script. If another group already has that name, use a different name or explicitly target the existing group by object ID with the JSON workflow. Interactive runs retain the package's assignments to other groups.
+
+## Deploy from a JSON configuration
+
+Copy `customer.example.json` to a file for the customer, such as `customer-a.json`. Set the tenant ID, existing device group object IDs, and schedule. Keep the package display name stable because the script uses it to identify the package in each tenant.
 
 The customer needs an active Intune subscription and must grant admin consent for the delegated Microsoft Graph permission `DeviceManagementScripts.ReadWrite.All`. The signed-in user needs Intune access to create, update, and assign the package in that tenant.
 

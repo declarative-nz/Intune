@@ -75,9 +75,15 @@ if ($interactive) {
         publisher = 'IT Operations'
         intervalHours = 1
     }
-    $groupName = (Read-Host 'Entra security group name').Trim()
-    if (-not $groupName -or $groupName.Length -gt 256) {
-        throw 'Enter a group name between 1 and 256 characters.'
+    $groupPrefix = switch ((Read-Host 'Deployment type (User or Device)').Trim()) {
+        'User' { 'EID-User-' }
+        'Device' { 'EID-Device-' }
+        default { throw 'Enter User or Device as the deployment type.' }
+    }
+    $groupSuffix = (Read-Host "Group name after $groupPrefix").Trim()
+    $groupName = "$groupPrefix$groupSuffix"
+    if (-not $groupSuffix -or $groupName.Length -gt 256) {
+        throw 'Enter a group name suffix. The full group name must be 256 characters or fewer.'
     }
 }
 else {
@@ -119,7 +125,8 @@ $collection = "$graphEndpoint/beta/deviceManagement/deviceHealthScripts"
 
 if ($interactive) {
     $groupCollection = "$graphEndpoint/v1.0/groups"
-    $groupDescription = 'Quick Assist remediation device group created by Deploy-QuickAssist.ps1.'
+    $groupDescription = 'Quick Assist remediation group created by Deploy-QuickAssist.ps1.'
+    $previousGroupDescription = 'Quick Assist remediation device group created by Deploy-QuickAssist.ps1.'
     $filter = [Uri]::EscapeDataString("displayName eq '$($groupName.Replace("'", "''"))'")
     $groups = @(Get-GraphCollection "${groupCollection}?`$filter=$filter")
     if ($groups.Count -gt 1) {
@@ -129,7 +136,8 @@ if ($interactive) {
     $createGroup = $groups.Count -eq 0
     if (-not $createGroup) {
         $group = $groups[0]
-        if ($group.description -cne $groupDescription -or -not $group.securityEnabled -or
+        if ($group.description -cnotin ($groupDescription, $previousGroupDescription) -or
+            -not $group.securityEnabled -or
             $group.mailEnabled -or $group.groupTypes.Count -gt 0) {
             throw "An unrelated group named '$groupName' already exists. Choose a different name, or target it deliberately by object ID with -ConfigPath."
         }

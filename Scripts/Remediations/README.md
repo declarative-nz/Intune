@@ -11,7 +11,9 @@ Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
 ./Deploy-QuickAssist.ps1
 ```
 
-Enter the customer tenant ID and the name for the Entra security group, then sign in to the customer tenant. The script creates an assigned-membership security group, adds the hourly Intune assignment, and prints the group and package IDs. The group starts empty. Add the intended Windows devices to it to begin rollout.
+Enter the customer tenant ID, choose **User** or **Device**, and enter the rest of the group name. The script supplies `EID-User-` or `EID-Device-` automatically. For example, entering `QuickAssist-Pilot` for a Device deployment creates `EID-Device-QuickAssist-Pilot`.
+
+Sign in to the customer tenant. The script creates an assigned-membership security group, adds the hourly Intune assignment, and prints the group and package IDs. The group starts empty. Add the intended users or Windows devices to begin rollout. The remediation runs as SYSTEM for either target type.
 
 Run with `-WhatIf` to sign in and preview the deployment without writing to Entra or Intune. The signed-in user needs permission to create Entra security groups and manage Intune Remediations. The Graph PowerShell app needs admin consent in the customer tenant for delegated `Group.ReadWrite.All` and `DeviceManagementScripts.ReadWrite.All`. [Microsoft Graph group creation](https://learn.microsoft.com/en-us/graph/api/group-post-groups?view=graph-rest-1.0)
 

@@ -72,7 +72,7 @@ if ($interactive) {
     $config = @{
         tenantId = (Read-Host 'Customer tenant ID').Trim()
         displayName = 'Remove Quick Assist'
-        publisher = 'IT Operations'
+        publisher = 'Declarative Ltd.'
         intervalHours = 1
     }
     $groupPrefix = switch ((Read-Host 'Deployment type (User or Device)').Trim()) {

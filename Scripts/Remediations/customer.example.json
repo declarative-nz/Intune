@@ -1,7 +1,7 @@
 {
   "tenantId": "00000000-0000-0000-0000-000000000000",
   "displayName": "Remove Quick Assist",
-  "publisher": "IT Operations",
+  "publisher": "Declarative Ltd.",
   "deviceGroupIds": [
     "00000000-0000-0000-0000-000000000000"
   ],

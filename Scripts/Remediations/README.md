@@ -25,7 +25,7 @@ Connect-MgGraph -TenantId $config.tenantId -ContextScope Process -Scopes 'Device
 ./Deploy-QuickAssist.ps1 -ConfigPath ./customer-a.json
 ```
 
-Check **Devices > Manage devices > Scripts and remediations** in Intune for the package and its device results. The script verifies the saved package and schedule through Graph. Intune reports endpoint execution separately.
+Check **Devices > Manage devices > Scripts and remediations** in Intune for the package and its device results. The script verifies the saved package and schedule through Graph. Intune reports endpoint execution separately. Graph can return `runRemediationScript: false` even when the uploaded remediation script runs, so verification checks the uploaded script bytes, assignment, and schedule. [Endpoint test evidence](https://github.com/fadwen/IntuneScriptLab/blob/main/Validation/Findings.md)
 
 ## Use in a pipeline
 

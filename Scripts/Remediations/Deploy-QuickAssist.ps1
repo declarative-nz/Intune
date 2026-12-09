@@ -46,11 +46,13 @@ function Test-UnfilteredGroupTarget {
 function Test-Assignments {
     param([array]$Current)
 
+    # Intune can return runRemediationScript=false even when the package runs
+    # remediation. Get-ChangedSettings verifies the remediation script bytes.
     if ($Current.Count -ne $groupIds.Count) { return $false }
     foreach ($groupId in $groupIds) {
         $matching = @($Current | Where-Object {
             $_.target.groupId -eq $groupId -and (Test-UnfilteredGroupTarget $_.target) -and
-            $_.runRemediationScript -eq $true -and $_.runSchedule.'@odata.type' -eq $scheduleType -and
+            $_.runSchedule.'@odata.type' -eq $scheduleType -and
             $_.runSchedule.interval -eq $interval
         })
         if ($matching.Count -ne 1) { return $false }

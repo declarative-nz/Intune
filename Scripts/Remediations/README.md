@@ -1,19 +1,23 @@
 # Deploy Quick Assist removal with Microsoft Graph
 
-The deployment creates or updates the **Remove Quick Assist** Intune Remediations package. It uses the included detection and remediation scripts and runs them hourly as SYSTEM in 64-bit PowerShell.
+## Quick start
 
-## Deploy interactively
+1. Open **PowerShell 7** and run these commands.
 
-Install PowerShell 7 and the Graph authentication module. Keep both endpoint scripts beside the deployment script.
+   ```powershell
+   git clone https://github.com/declarative-nz/Intune.git
+   cd Intune/Scripts/Remediations
+   Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
+   ./Deploy-QuickAssist.ps1
+   ```
 
-```powershell
-Install-Module Microsoft.Graph.Authentication -Scope CurrentUser
-./Deploy-QuickAssist.ps1
-```
+2. Enter your **tenant ID**, choose **User** or **Device**, and type the rest of the group name, such as `QuickAssist-Pilot`. The script adds `EID-User-` or `EID-Device-` for you. Sign in when Microsoft opens the sign-in prompt.
+3. Look for **Applied and verified**. The script prints the tenant ID, Intune package ID, and group ID under `DeviceGroupIds`. The **Remove Quick Assist** package is now assigned to run every hour.
+4. **Add members to the new group in Microsoft Entra.** It starts empty. Add the users or Windows devices you want to target so they receive the remediation.
 
-Enter the customer tenant ID, choose **User** or **Device**, and enter the rest of the group name. The script supplies `EID-User-` or `EID-Device-` automatically. For example, entering `QuickAssist-Pilot` for a Device deployment creates `EID-Device-QuickAssist-Pilot`.
+## Permissions and preview
 
-Sign in to the customer tenant. The script creates an assigned-membership security group, adds the hourly Intune assignment, and prints the group and package IDs. The group starts empty. Add the intended users or Windows devices to begin rollout. The remediation runs as SYSTEM for either target type.
+The package runs as SYSTEM in 64-bit PowerShell for either deployment type.
 
 Run with `-WhatIf` to sign in and preview the deployment without writing to Entra or Intune. The signed-in user needs permission to create Entra security groups and manage Intune Remediations. The Graph PowerShell app needs admin consent in the customer tenant for delegated `Group.ReadWrite.All` and `DeviceManagementScripts.ReadWrite.All`. [Microsoft Graph group creation](https://learn.microsoft.com/en-us/graph/api/group-post-groups?view=graph-rest-1.0)
 
